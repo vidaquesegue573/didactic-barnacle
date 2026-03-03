@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SATI | INTELLIGENCE HUB v9.0</title>
+    <style>
+        :root { --bg: #010101; --panel: #08080a; --gemini: #4b85ff; --gpt: #10a37f; --accent: #00ff95; --border: #141417; --text: #888; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+        /* HEADER COM LOGO SATI */
+        header { height: 60px; background: #000; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; justify-content: space-between; }
+        
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .sati-logo { width: 30px; height: 30px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #000; font-size: 16px; box-shadow: 0 0 15px rgba(0,255,149,0.3); }
+        .sati-text { font-weight: bold; letter-spacing: 2px; font-size: 14px; }
+
+        .system-status { font-size: 10px; color: var(--text); display: flex; gap: 15px; }
+        .dot { height: 7px; width: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+        /* GRID PROFISSIONAL */
+        .main-layout { flex: 1; display: grid; grid-template-columns: 320px 1fr 280px; overflow: hidden; }
+        .col { border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+
+        /* CHAT INTELIGENTE */
+        .chat-container { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; background: #030304; }
+        .msg { padding: 10px; border-radius: 6px; font-size: 12px; line-height: 1.4; border: 1px solid rgba(255,255,255,0.03); }
+        .gemini-msg { border-left: 3px solid var(--gemini); background: rgba(75,133,255,0.01); }
+        .gpt-msg { border-left: 3px solid var(--gpt); background: rgba(16,163,127,0.01); }
+        .user-msg { background: #111; align-self: flex-end; }
+        .chat-input { padding: 12px; background: #000; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+        .chat-input input { flex: 1; background: #0a0a0c; border: 1px solid #222; color: #fff; padding: 10px; border-radius: 4px; outline: none; font-size: 11px; }
+
+        /* EDITOR FLUTTER */
+        .editor-area { flex: 1; display: flex; flex-direction: column; background: #000; }
+        textarea { flex: 1; background: transparent; color: #b5b5b5; padding: 25px; font-family: 'Fira Code', monospace; font-size: 13px; border: none; outline: none; resize: none; line-height: 1.6; }
+        .terminal { height: 100px; background: #000; border-top: 1px solid var(--border); padding: 10px; font-family: monospace; font-size: 10px; color: #555; overflow-y: auto; }
+
+        /* DASHBOARD E INSTALAÇÃO */
+        .dash { padding: 20px; background: var(--panel); display: flex; flex-direction: column; gap: 15px; }
+        .card { background: #000; border: 1px solid var(--border); padding: 15px; border-radius: 8px; }
+        .btn-install { width: 100%; padding: 15px; background: var(--accent); color: #000; border: none; font-weight: bold; border-radius: 4px; cursor: pointer; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+
+        /* OVERLAY DE INSTALAÇÃO */
+        #install-screen { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; }
+        .loader { width: 250px; height: 3px; background: #111; border-radius: 2px; margin: 20px 0; overflow: hidden; }
+        .loader-fill { width: 0%; height: 100%; background: var(--accent); transition: width 0.3s; }
+
+        /* LOGIN */
+        #login { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .login-box { background: var(--panel); padding: 40px; border: 1px solid var(--border); text-align: center; border-radius: 12px; width: 320px; }
+        .login-box input { width: 100%; padding: 12px; background: #000; border: 1px solid #333; color: var(--accent); margin: 20px 0; border-radius: 4px; text-align: center; outline: none; }
+    </style>
+</head>
+<body>
+
+<div id="login">
+    <div class="login-box">
+        <div class="logo-area" style="justify-content:center; margin-bottom:20px;">
+            <div class="sati-logo">S</div>
+            <div class="sati-text">SATI <span style="color:var(--text)">HUB</span></div>
+        </div>
+        <input type="password" id="pass" placeholder="CHAVE DE ACESSO">
+        <button onclick="checkPass()" style="width:100%; padding:12px; background:var(--accent); border:none; font-weight:bold; cursor:pointer; color:#000;">ENTRAR</button>
+    </div>
+</div>
+
+<div id="install-screen">
+    <h2 id="ins-title" style="color:var(--accent); font-size: 14px;">INICIANDO DEPLOY SATI...</h2>
+    <div class="loader"><div id="ins-fill" class="loader-fill"></div></div>
+    <p id="ins-log" style="font-size: 10px; color: #444;">Conectando ao núcleo Flutter...</p>
+</div>
+
+<header>
+    <div class="logo-area">
+        <div class="sati-logo">S</div>
+        <div class="sati-text">SATI <span style="color:var(--text)">INTELLIGENCE</span></div>
+    </div>
+    <div class="system-status">
+        <span><span class="dot" style="background:var(--accent)"></span>CORE: ONLINE</span>
+        <span><span class="dot" style="background:var(--gemini)"></span>GEMINI: ACTIVE</span>
+        <span><span class="dot" style="background:var(--gpt)"></span>GPT: READY</span>
+    </div>
+</header>
+
+<div class="main-layout">
+    <div class="col">
+        <div id="chat" class="chat-container">
+            <div class="msg gemini-msg"><strong>Gemini:</strong> Núcleo Sati carregado. Qual o protocolo de hoje?</div>
+            <div class="msg gpt-msg"><strong>ChatGPT:</strong> Estou monitorando a integridade do APK. Pronto para o deploy.</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Dê um comando para o Hub...">
+            <button onclick="aiTalk()" style="background:var(--accent); border:none; padding: 0 12px; border-radius: 4px; cursor:pointer;">➤</button>
+        </div>
+    </div>
+
+    <div class="col editor-area">
+        <textarea id="editor">import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(home: Scaffold(body: Center(child: Text('Sati Hub App'))));
+  }
+}</textarea>
+        <div id="term" class="terminal">> Sati Doctor: No issues.<br>> Device Connected: Remote Android Emulator.</div>
+    </div>
+
+    <div class="col dash">
+        <div class="card">
+            <p style="font-size: 9px; color: var(--text);">MONETIZAÇÃO ADMOB</p>
+            <div style="font-size: 22px; color: #ffcc00; font-weight: bold;">R$ 18.950,00</div>
+        </div>
+        <button class="btn-install" id="btn-ins" onclick="runInstall()" style="opacity:0.5; pointer-events:none;">Instalar APK via Sati</button>
+        <div class="card" style="margin-top:auto">
+            <p style="font-size: 9px; color: var(--text);">STATUS DO SISTEMA</p>
+            <div style="color:var(--accent); font-size: 11px;">Sati Hub v9.0 Enterprise [Ativo]</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ACESSO PROTEGIDO
+    function checkPass() {
+        if(document.getElementById('pass').value === '1234') {
+            document.getElementById('login').style.display = 'none';
+        } else { alert('CHAVE INCORRETA'); }
+    }
+
+    function addMsg(text, sender, type) {
+        const c = document.getElementById('chat');
+        c.innerHTML += `<div class="msg ${type}"><strong>${sender}:</strong> ${text}</div>`;
+        c.scrollTop = c.scrollHeight;
+    }
+
+    function aiTalk() {
+        const input = document.getElementById('userInput');
+        if(!input.value) return;
+        addMsg(input.value, 'Você', 'user-msg');
+        
+        setTimeout(() => {
+            addMsg("Protocolo recebido. Ajustando código Flutter e preparando APK para instalação.", "Gemini", "gemini-msg");
+            document.getElementById('term').innerHTML += "<br>> Gemini: Gerando main.dart...";
+            document.getElementById('btn-ins').style.opacity = "1";
+            document.getElementById('btn-ins').style.pointer-events = "auto";
+        }, 1000);
+
+        setTimeout(() => {
+            addMsg("Código revisado e seguro. O deploy via Sati está autorizado.", "ChatGPT", "gpt-msg");
+        }, 2200);
+        
+        input.value = "";
+    }
+
+    function runInstall() {
+        const screen = document.getElementById('install-screen');
+        const fill = document.getElementById('ins-fill');
+        const log = document.getElementById('ins-log');
+        const title = document.getElementById('ins-title');
+        
+        screen.style.display = 'flex';
+        let p = 0;
+        const interval = setInterval(() => {
+            p += Math.random() * 10;
+            if(p >= 100) {
+                p = 100;
+                clearInterval(interval);
+                title.innerText = "APK INSTALADO COM SUCESSO!";
+                log.innerText = "O aplicativo Sati já está rodando no dispositivo.";
+                setTimeout(() => screen.style.display = 'none', 2000);
+            }
+            fill.style.width = p + "%";
+            if(p > 20) log.innerText = "Compilando Flutter Engine...";
+            if(p > 50) log.innerText = "Injetando binários do APK...";
+            if(p > 80) log.innerText = "Finalizando instalação no Android...";
+        }, 1000);
+    }
+</script>
+</body>
+</html>
